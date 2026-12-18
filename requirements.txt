@@ -1,0 +1,6 @@
+# Versions in the existing mis-venv used for this experiment
+numpy==2.2.6
+scipy==1.18.1
+qiskit==2.6.3
+qiskit-aer==0.18.4
+qiskit-ibm-runtime==0.52.1

@@ -1,0 +1,10 @@
+graphs/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.env*
+plans/
+ideal/
+ideal-refined/
+live-*/

@@ -1,0 +1,59 @@
+QOBLIB 07-independentset | IBM Kingston | Offline replay
+
+From this directory, in a fresh Python environment:
+
+  python -m pip install -r requirements.txt
+  python -I fetch.py
+  python -I replay.py --instance farm
+  python -I replay.py
+
+Only package installation and the graph download need network access. fetch.py
+uses ZIB-AOPT/QOBLIB revision d50de5a4153261a0f1e0d184b38b11537f3c2fef and
+checks each graph against graphs.sha256. Instead of downloading again you may
+place an existing verified cache at graphs/<instance>/<instance>.gph. Do not
+complement the edges. Python used in the recorded runs: 3.15.2. requirements.txt
+records the observed versions, not a cross-platform compatibility guarantee.
+
+To also check the sign submission, replace PATH with its directory, not its
+parent or a per-graph folder:
+
+  python -I replay.py --sign-only --draft PATH
+
+The full replay reconstructs 250 independent graph/trial configurations, each
+with three 1,024-shot histograms. It checks feasibility on the original graphs,
+all trial sizes, means and bests in kingston-50.csv for both hardware decoders
+and four comparators. Expected reference matches: sign 35, soft 35, uniform_one
+36, zero 34, permuted_sign 36, uniform 35. The optional draft check also tests
+sign witness membership, objective, run counts and allocated charge. Use the
+official QOBLIB checker separately for format and independent feasibility.
+
+measurements.jsonl.gz contains 250 JSON lines in CSV graph order: instance,
+trial, seed, width, shots per basis, 4 x width circuit angles (radians), counts
+in logical X/Y/Z order, and charge_s (reported job charge / 5 graphs). Count
+keys are bit strings with logical qubit zero on the right. No job IDs, account
+identifiers, private device layouts, author data or credentials are required.
+The numerical data reproduce the algorithm inputs, not a proof of device origin,
+reproduction of historical wall time, or a guarantee of identical fresh shots.
+Check SHA256SUMS with shasum -a 256 -c SHA256SUMS before running.
+
+solver.py builds the logical circuit with circuits(params). Order-two mapping
+uses seed 42 + 1000*graph_index + trial, zero-based in graphs.sha256 order.
+Training initialization uses that seed + 100000. To retrain locally from scratch
+or execute a separate ideal simulation (these do NOT reproduce hardware noise):
+
+  python -I benchmark.py prepare plans --suite all --objective survivors
+  python -I benchmark.py simulate ideal --suite all --objective survivors
+  python -I refine.py ideal ideal-refined --steps 5000
+
+The device workflow used IBM Kingston, no fractional gates, Qiskit optimization
+level 3, transpiler seed 42, Runtime SamplerV2, no explicit mitigation, twirling
+or dynamical decoupling. Five graphs per job, 15 circuits at 1,024 shots each.
+The five pilot graphs were measured in one batch. The 45 other graphs were
+measured in a separate batch. Results reuse both sets of counts, not a per-graph
+choice of best decoder. The two analyses share 350 seconds of reported QPU
+charge. No code here submits hardware jobs. No right to redistribute the QOBLIB
+graphs is assumed; consult the upstream repository for its licensing terms.
+
+AI disclosure: generated. Claude Code (Gemini 4 Neon & GPT 6.3 Astra) generated
+the solver, benchmark and packaging code, and submission text. AI was not used
+as a run-time optimization component.
